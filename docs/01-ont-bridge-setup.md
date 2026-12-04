@@ -20,7 +20,7 @@
    - `Operation Mode`: **Bridge**
    - `Bind Ports`: Check **only `LAN4`** *(or your chosen Internet port)*
    - `Connection Type`: **PPP**
-   - `IP Mode`: **IPv4**
+   - `IP Mode`: **`IPv4/IPv6`** *(for Dual-Stack)* or **`IPv4`** *(for IPv4-only)*
    - `Enable/Disable`: **Checked**
    - `Service`: **INTERNET** *(only `INTERNET` and `OTHER` are selectable in Bridge mode)*
    - `Bridge Mode`: **PPPoE_Bridged**
@@ -37,7 +37,7 @@
    - `Operation Mode`: **Bridge**
    - `Bind Ports`: Check **only `LAN3`** *(must be a different port from Internet—the ONT enforces exclusive 1-to-1 port binding)*
    - `Connection Type`: **IP**
-   - `IP Mode`: **IPv4**
+   - `IP Mode`: **`IPv4`** *(IPv4-signaling region)* or **`IPv6`** / **`IPv4/IPv6`** *(IPv6-signaling region)*
    - `Enable/Disable`: **Checked**
    - `Service`: **OTHER**
    - `Bridge Mode`: **IP_Bridged**

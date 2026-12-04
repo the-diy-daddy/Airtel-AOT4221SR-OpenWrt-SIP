@@ -2,16 +2,24 @@
 START=99
 USE_PROCD=1
 
-# Replace these placeholders before copying to /etc/init.d/sip_relay:
-VOIP_DEV="br-lan.660"
-LAN_DEV="br-lan.1"
-VOIP_IP="<VOIP_WAN_IP>"
-LAN_IP="<OPENWRT_LAN_IP>"
-SBC_IP="<OUTBOUND_PROXY>"
+# Fill in your values before copying to /etc/init.d/sip_relay:
+# MODE="v4" for IPv4-signaling regions (e.g. dl.ims.airtel.in)
+# MODE="v6" for IPv6-signaling regions (e.g. mp.ims.airtel.in)
+MODE="v4"
+
+VOIP_DEV="br-lan.660"      # or physical port e.g. lan3 if not using VLANs
+LAN_DEV="br-lan.1"         # or br-lan if not using VLANs
+VOIP_IP="<VOIP_WAN_IP>"    # IPv4 (10.x.x.x) or IPv6 (2401:4900:...)
+LAN_IP="<OPENWRT_LAN_IP>"  # Required for IPv4 (e.g. 192.168.1.1); ignored if MODE=v6
+SBC_IP="<OUTBOUND_PROXY>"  # IPv4 or IPv6
 
 start_service() {
     procd_open_instance
-    procd_set_param command /bin/sh -c "until ip -4 addr show dev $VOIP_DEV | grep -q $VOIP_IP && ip -4 addr show dev $LAN_DEV | grep -q $LAN_IP; do sleep 1; done; exec python3 /root/sip_relay_v4.py --sbc $SBC_IP --addr $VOIP_IP --lan-ip $LAN_IP"
+    if [ "$MODE" = "v6" ]; then
+        procd_set_param command /bin/sh -c "until ip -6 addr show dev $VOIP_DEV | grep -q $VOIP_IP; do sleep 1; done; exec python3 /root/sip_relay.py --sbc $SBC_IP --addr $VOIP_IP"
+    else
+        procd_set_param command /bin/sh -c "until ip -4 addr show dev $VOIP_DEV | grep -q $VOIP_IP && ip -4 addr show dev $LAN_DEV | grep -q $LAN_IP; do sleep 1; done; exec python3 /root/sip_relay.py --sbc $SBC_IP --addr $VOIP_IP --lan-ip $LAN_IP"
+    fi
     procd_set_param respawn
     procd_set_param stdout 1
     procd_set_param stderr 1
